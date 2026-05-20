@@ -1,0 +1,20 @@
+[
+  {
+    "id": 1,
+    "question": "O'zbekistonning poytaxti qaysi?",
+    "options": ["Samarqand", "Toshkent", "Buxoro", "Namangan"],
+    "correct": 1
+  },
+  {
+    "id": 2,
+    "question": "Dunyo bo'yicha eng baland tog' qaysi?",
+    "options": ["K2", "Kilimanjaro", "Everest", "Elbrus"],
+    "correct": 2
+  },
+  {
+    "id": 3,
+    "question": "1 soat necha daqiqa?",
+    "options": ["30", "45", "60", "90"],
+    "correct": 2
+  }
+]

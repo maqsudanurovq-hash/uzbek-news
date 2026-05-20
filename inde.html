@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>O'zbek Yangiliklari</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Arial, sans-serif; background: #f4f4f4; color: #222; }
+
+    header { background: #c0392b; color: white; padding: 20px; text-align: center; cursor: pointer; }
+    header h1 { font-size: 28px; margin-bottom: 6px; }
+    header p { font-size: 14px; opacity: 0.85; }
+
+    nav { background: #222; padding: 10px 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+    .nav-links a { color: white; margin-right: 15px; text-decoration: none; font-size: 15px; cursor: pointer; }
+    .nav-links a:hover { color: #e74c3c; }
+
+    .til-tanlash select { background: #444; color: white; border: none; padding: 6px 12px; border-radius: 5px; font-size: 14px; cursor: pointer; }
+
+    #qidiruv-qism { background: #fff; padding: 15px 20px; border-bottom: 1px solid #ddd; }
+    #qidiruv-input { width: 100%; max-width: 860px; padding: 10px 15px; font-size: 15px; border: 2px solid #ddd; border-radius: 25px; outline: none; display: block; }
+    #qidiruv-input:focus { border-color: #c0392b; }
+
+    main { max-width: 900px; margin: 20px auto; padding: 0 20px; }
+
+    article { background: white; padding: 20px; margin-bottom: 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); display: flex; gap: 15px; }
+    article img { width: 130px; height: 95px; object-fit: cover; border-radius: 6px; flex-shrink: 0; }
+    article img.yoq { display: none; }
+
+    .article-matn { flex: 1; }
+    .article-matn h3 { color: #c0392b; margin: 6px 0 8px; font-size: 16px; line-height: 1.4; }
+    .article-matn p { margin: 0 0 10px; font-size: 14px; color: #444; line-height: 1.5; }
+    .article-matn a { color: #c0392b; font-weight: bold; text-decoration: none; font-size: 14px; }
+    .article-matn a:hover { text-decoration: underline; }
+
+    .kategoriya-badge { display: inline-block; background: #c0392b; color: white; padding: 3px 8px; border-radius: 4px; font-size: 12px; margin-bottom: 4px; }
+    .vaqt { font-size: 12px; color: #999; margin-left: 8px; }
+
+    .yuklanyapti { text-align: center; padding: 60px; font-size: 18px; color: #888; }
+    .xato { text-align: center; padding: 40px; color: #c0392b; font-size: 16px; }
+
+    footer { text-align: center; padding: 20px; background: #222; color: white; margin-top: 30px; font-size: 14px; }
+
+    @media (max-width: 600px) {
+      article { flex-direction: column; }
+      article img { width: 100%; height: 180px; }
+      .nav-links a { font-size: 13px; margin-right: 8px; }
+    }
+  </style>
+</head>
+<body>
+
+<header onclick="yangilarniYukla('')">
+  <h1>📰 O'zbek Yangiliklari</h1>
+  <p id="sarlavha-tavsif">Dunyo bo'yicha eng so'nggi yangiliklar</p>
+</header>
+
+<nav>
+  <div class="nav-links" id="nav-links">
+    <a onclick="yangilarniYukla('')">Bosh sahifa</a>
+    <a onclick="yangilarniYukla('general')">Siyosat</a>
+    <a onclick="yangilarniYukla('business')">Iqtisod</a>
+    <a onclick="yangilarniYukla('sports')">Sport</a>
+    <a onclick="yangilarniYukla('technology')">Texnologiya</a>
+  </div>
+  <div class="til-tanlash">
+    <select id="til-select" onchange="tilOzgartir()">
+      <option value="uz">🇺🇿 O'zbek</option>
+      <option value="ru">🇷🇺 Русский</option>
+      <option value="en">🇬🇧 English</option>
+    </select>
+  </div>
+</nav>
+
+<div id="qidiruv-qism">
+  <input type="text" id="qidiruv-input" placeholder="🔍 Yangilik qidiring...">
+</div>
+
+<main id="royxat">
+  <div class="yuklanyapti">⏳ Yangiliklar yuklanmoqda...</div>
+</main>
+
+<footer>
+  <p>© 2026 O'zbek Yangiliklari</p>
+</footer>
+
+<script>
+  // ⚠️ Render.com ga joylagandan keyin shu manzilni o'zgartiring:
+  const SERVER = 'http://localhost:3000';
+
+  let joriyKategoriya = '';
+  let joriyTil = 'uz';
+  let qidiruvVaqti;
+
+  const tilMatnlari = {
+    uz: {
+      tavsif: "Dunyo bo'yicha eng so'nggi yangiliklar",
+      qidiruv: "🔍 Yangilik qidiring...",
+      yuklanmoqda: "⏳ Yangiliklar yuklanmoqda...",
+      topilmadi: "😔 Yangilik topilmadi",
+      xato: "❌ Server ishlamayapti. node server.js ni ishga tushiring!",
+      batafsil: "Batafsil o'qish →",
+      nav: ["Bosh sahifa", "Siyosat", "Iqtisod", "Sport", "Texnologiya"]
+    },
+    ru: {
+      tavsif: "Последние новости со всего мира",
+      qidiruv: "🔍 Поиск новостей...",
+      yuklanmoqda: "⏳ Загрузка новостей...",
+      topilmadi: "😔 Новости не найдены",
+      xato: "❌ Сервер не работает. Запустите node server.js!",
+      batafsil: "Читать далее →",
+      nav: ["Главная", "Политика", "Экономика", "Спорт", "Технологии"]
+    },
+    en: {
+      tavsif: "Latest news from around the world",
+      qidiruv: "🔍 Search news...",
+      yuklanmoqda: "⏳ Loading news...",
+      topilmadi: "😔 No news found",
+      xato: "❌ Server is not running. Start node server.js!",
+      batafsil: "Read more →",
+      nav: ["Home", "Politics", "Economy", "Sports", "Technology"]
+    }
+  };
+
+  function tilOzgartir() {
+    joriyTil = document.getElementById('til-select').value;
+    const t = tilMatnlari[joriyTil];
+
+    document.getElementById('sarlavha-tavsif').textContent = t.tavsif;
+    document.getElementById('qidiruv-input').placeholder = t.qidiruv;
+
+    const navLinks = document.getElementById('nav-links').querySelectorAll('a');
+    t.nav.forEach((nom, i) => { if (navLinks[i]) navLinks[i].textContent = nom; });
+
+    yangilarniYukla(joriyKategoriya);
+  }
+
+  function vaqtFormat(sana) {
+    if (!sana) return '';
+    try {
+      return new Date(sana).toLocaleDateString('uz-UZ', { day: 'numeric', month: 'short', year: 'numeric' });
+    } catch { return ''; }
+  }
+
+  async function yangilarniYukla(kategoriya) {
+    joriyKategoriya = kategoriya;
+    const t = tilMatnlari[joriyTil];
+    const main = document.getElementById('royxat');
+    main.innerHTML = `<div class="yuklanyapti">${t.yuklanmoqda}</div>`;
+
+    const qidiruv = document.getElementById('qidiruv-input').value.trim();
+
+    let url = `${SERVER}/yangiliklar?til=${joriyTil}`;
+    if (qidiruv) {
+      url += `&qidiruv=${encodeURIComponent(qidiruv)}`;
+    } else if (kategoriya) {
+      url += `&kategoriya=${kategoriya}`;
+    }
+
+    try {
+      const javob = await fetch(url);
+      const data = await javob.json();
+
+      if (!data.articles || data.articles.length === 0) {
+        main.innerHTML = `<div class="yuklanyapti">${t.topilmadi}</div>`;
+        return;
+      }
+
+      main.innerHTML = '';
+      data.articles.forEach(function(yangilik) {
+        const rasm = yangilik.image || yangilik.urlToImage || '';
+        const tavsif = yangilik.description || '';
+        const vaqt = vaqtFormat(yangilik.publishedAt);
+
+        main.innerHTML += `
+          <article>
+            <img src="${rasm}" alt="" class="${rasm ? '' : 'yoq'}" onerror="this.className='yoq'">
+            <div class="article-matn">
+              <span class="kategoriya-badge">${yangilik.source?.name || ''}</span>
+              <span class="vaqt">${vaqt}</span>
+              <h3>${yangilik.title || ''}</h3>
+              <p>${tavsif.slice(0, 200)}${tavsif.length > 200 ? '...' : ''}</p>
+              <a href="${yangilik.url}" target="_blank" rel="noopener">${t.batafsil}</a>
+            </div>
+          </article>
+        `;
+      });
+    } catch(e) {
+      main.innerHTML = `<div class="xato">${t.xato}</div>`;
+    }
+  }
+
+  document.getElementById('qidiruv-input').addEventListener('input', function() {
+    clearTimeout(qidiruvVaqti);
+    qidiruvVaqti = setTimeout(() => yangilarniYukla(joriyKategoriya), 500);
+  });
+
+  yangilarniYukla('');
+</script>
+</body>
+</html>
